@@ -1,6 +1,6 @@
 # Project State
 
-Last verified: 2026-07-01
+Last verified: 2026-07-02
 
 This file is the concise handoff between development sessions. The repository and linked detailed
 documentation remain authoritative. Update this file after every completed milestone or major work
@@ -8,16 +8,17 @@ session.
 
 ## Current milestone
 
-- Milestone 15, Python language support, is complete.
-- The next proposed milestone is Milestone 16, packaging and release hardening.
-- Milestone 16 has not been approved or started.
+- Milestone 16, packaging and release hardening, is in progress.
+- Release automation and packaging are implemented on `main`.
+- Public Homebrew and PyPI publication remains gated on external repository, environment, and
+  trusted-publisher setup.
 
 ## Repository status
 
 - Repository: `https://github.com/sre0089/sherpa`
 - Active branch: `main`
-- State baseline: `44fdbc6` (`feat: add Python language indexing`)
-- Before this handoff update, `main` matched `origin/main` and the working tree was clean.
+- State baseline: `46f08f2` (`feat: add release packaging foundation`)
+- `main` matched `origin/main` after the feature push; this handoff update was then prepared.
 - License: MIT
 
 ## Completed features
@@ -60,9 +61,17 @@ session.
   and all existing indexing/query/graph capabilities.
 - Dependency-free VS Code extension foundation with configurable server/database paths, cancellable
   workspace indexing, status inspection, symbol queries, and Node-to-server integration coverage.
+- Tag-validated GitHub release automation for Linux x86-64, macOS arm64/x86-64, and Windows
+  x86-64, with deterministic native archives, platform wheels, SHA-256 checksums, and GitHub build
+  provenance.
+- Generated binary Homebrew formula and separate protected publishing workflows for the future
+  `sre0089/homebrew-tap` and `sherpa-code` PyPI distribution.
 
 ## Latest relevant commits
 
+- `46f08f2` — deterministic native archives, platform wheels, release/publisher workflows,
+  provenance, installation/release docs, ADR, and packaging tests.
+- `a57c451` — update project state after successful Milestone 15 CI.
 - `44fdbc6` — Python scanning/extraction, local import resolution, mixed-language isolation, pinned
   grammar packaging, ADR, docs, and tests.
 - `c4116c8` — update project state after successful Milestone 14 CI.
@@ -83,10 +92,11 @@ session.
 
 ## Next priorities
 
-1. Present and agree on the exact Milestone 16 packaging and release scope before implementation.
-2. Define supported release artifacts, platforms, signing/provenance expectations, and versioning.
-3. Harden GitHub release, Homebrew, and PyPI distribution without widening the public ABI promise.
-4. Preserve reproducible vcpkg dependencies, installed-package consumption, and cross-platform CI.
+1. Create `sre0089/homebrew-tap`, its protected `homebrew` environment, and
+   `HOMEBREW_TAP_TOKEN`.
+2. Configure the `sherpa-code` PyPI pending trusted publisher and matching `pypi` environment.
+3. Tag `v0.1.0`, verify all GitHub release artifacts, publish Homebrew/PyPI, and test both clean
+   installation paths before declaring Milestone 16 complete.
 
 ## Key design decisions
 
@@ -123,8 +133,12 @@ session.
 - C and C++ share one call-resolution family; Python is isolated unless future explicit
   cross-language evidence is introduced.
 - Python support reuses schema v4 and version-1 public/query/graph/editor contracts.
+- Semantic-version tags must exactly match the CMake version and changelog. GitHub releases are the
+  attested source of truth; Homebrew and PyPI publication are separate manual approvals.
+- PyPI uses the `sherpa-code` distribution name and platform wheels containing thin Python
+  launchers plus native executables. It does not expose a Python API.
 
-Detailed decisions are recorded in [`docs/adr/`](docs/adr/), currently ADRs 0001–0012.
+Detailed decisions are recorded in [`docs/adr/`](docs/adr/), currently ADRs 0001–0013.
 
 ## Known technical debt and limitations
 
@@ -153,7 +167,10 @@ Detailed decisions are recorded in [`docs/adr/`](docs/adr/), currently ADRs 0001
   stress suite exists.
 - GitHub Actions currently warns that the pinned `lukka/run-vcpkg` action targets deprecated
   Node.js 20, although the workflow is still successful under GitHub's forced Node.js 24 runtime.
-- Packaging and release automation for GitHub releases, Homebrew, and PyPI remain future work.
+- Linux release artifacts currently require glibc 2.35 or newer, and macOS wheels target macOS 15
+  or newer.
+- Release artifacts have GitHub build provenance but no Apple Developer ID or Windows
+  Authenticode signatures.
 
 See [`docs/limitations.md`](docs/limitations.md) and
 [`docs/database-format.md`](docs/database-format.md) for detailed constraints.
@@ -172,16 +189,17 @@ See [`docs/limitations.md`](docs/limitations.md) and
 ## Testing and CI status
 
 - Local verification: `cmake --build --preset dev` and
-  `ctest --preset dev --output-on-failure` passed 90/90 tests on 2026-07-01.
+  `ctest --preset dev --output-on-failure` passed 91/91 tests on 2026-07-02.
 - Coverage includes unit, integration, CLI, migration, ambiguity, deterministic output,
   incremental reuse, deletion, relationship re-resolution, rollback behavior, public API behavior,
   plugin registration/order/failure semantics, build-tree consumption, and installed-package
   consumption. Python coverage includes scanning, symbols/signatures, calls, imports, diagnostics,
   stubs, mixed-language isolation, incremental cache reuse, CLI JSON, and editor-server queries.
   Server framing/lifecycle/cancellation, process execution, Node transport, and Node-to-server
-  integration are also covered.
-- Latest feature CI: GitHub Actions run
-  [`#36`](https://github.com/sre0089/sherpa/actions/runs/28520027618) completed successfully for:
+  integration are also covered. Release coverage includes version/changelog validation, exact
+  formula checksums, wheel staging, sorted checksums, and byte-reproducible tar/zip archives.
+- Milestone 16 feature CI: GitHub Actions run
+  [`#38`](https://github.com/sre0089/sherpa/actions/runs/28567985967) completed successfully for:
   - `ubuntu-latest`
   - `macos-latest`
   - `windows-2022`
@@ -195,5 +213,6 @@ The roadmap is provisional; approve and complete one milestone at a time.
 13. Plugin and extensibility model — complete.
 14. Editor/VS Code integration foundation — complete.
 15. Additional language support — complete (Python).
-16. Packaging and release hardening for GitHub, Homebrew, and PyPI.
+16. Packaging and release hardening for GitHub, Homebrew, and PyPI — in progress; automation is
+    implemented, external publisher setup and the first verified release remain.
 17. LLM and assistant integration.
