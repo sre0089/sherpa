@@ -8,18 +8,18 @@ session.
 
 ## Current milestone
 
-- Milestone 16, packaging and release hardening, is in progress.
+- Milestone 16, packaging and release hardening, is complete.
 - Release automation and packaging are implemented on `main`.
 - Version `0.1.2` is published through GitHub Releases, `sre0089/homebrew-tap`, and the
   `sherpa-code` PyPI distribution.
-- Final Homebrew installation verification is blocked on this Mac until its Command Line Tools are
-  updated to the version required by Homebrew.
+- Clean PyPI and Homebrew installations have been verified.
+- The next proposed milestone is Milestone 17, LLM and assistant integration. It is not approved.
 
 ## Repository status
 
 - Repository: `https://github.com/sre0089/sherpa`
 - Active branch: `main`
-- State baseline: `15d1bf4` (`fix: preserve version in Windows release archive`)
+- State baseline: `26b49b3` (`docs: record v0.1.2 publication status`)
 - Before this handoff update, `main` matched `origin/main` and the working tree was clean.
 - License: MIT
 
@@ -72,6 +72,7 @@ session.
 
 ## Latest relevant commits
 
+- `26b49b3` — record the public `0.1.2` release and publication verification state.
 - `15d1bf4` — preserve validated versions in cross-shell archive generation and add regression
   coverage.
 - `292fc79` — align Sherpa and static vcpkg MSVC runtime linkage.
@@ -98,19 +99,15 @@ session.
 - The immutable `v0.1.0` tag has no release because its Windows package check failed. The
   superseded GitHub-only `v0.1.1` release has a malformed Windows archive filename; neither
   version was published to Homebrew or PyPI. Use `0.1.2`.
-- Homebrew fetched and trusted the public `0.1.2` formula, but this verification host rejected
-  installation before unpacking because its Apple Command Line Tools are older than Homebrew
-  requires.
 - Documented analysis and scalability limitations below are known constraints, not currently tracked
   bug reports.
 
 ## Next priorities
 
-1. Update this Mac's Apple Command Line Tools to the version requested by Homebrew.
-2. Rerun `brew install sre0089/tap/sherpa`, `brew test sre0089/tap/sherpa`, and
-   `sherpa --version`.
-3. Mark Milestone 16 complete after that final clean-install check.
-4. Define Milestone 17, LLM and assistant integration, and wait for explicit approval.
+1. Define the exact Milestone 17 LLM and assistant integration scope.
+2. Wait for explicit approval before implementation.
+3. Preserve local-first behavior, evidence and uncertainty, versioned public contracts, and
+   provider-neutral boundaries.
 
 ## Key design decisions
 
@@ -226,6 +223,11 @@ See [`docs/limitations.md`](docs/limitations.md) and
   [`#1`](https://github.com/sre0089/sherpa/actions/runs/28716070624) completed successfully.
 - A clean isolated PyPI install selected the macOS arm64 wheel and returned `0.1.2` from
   `sherpa --version`.
+- `brew install sre0089/tap/sherpa` and `brew test sre0089/tap/sherpa` succeeded on macOS arm64;
+  the installed command returned `0.1.2`.
+- Final handoff CI run
+  [`#43`](https://github.com/sre0089/sherpa/actions/runs/28716275812) completed successfully on
+  Ubuntu, macOS, and Windows.
 - The optional benchmark target builds locally but is not part of the default CI matrix.
 
 ## Milestone roadmap
@@ -236,6 +238,5 @@ The roadmap is provisional; approve and complete one milestone at a time.
 13. Plugin and extensibility model — complete.
 14. Editor/VS Code integration foundation — complete.
 15. Additional language support — complete (Python).
-16. Packaging and release hardening for GitHub, Homebrew, and PyPI — in progress; `0.1.2` is
-    public, with final Homebrew installation verification pending a host toolchain update.
+16. Packaging and release hardening for GitHub, Homebrew, and PyPI — complete (`0.1.2`).
 17. LLM and assistant integration.
