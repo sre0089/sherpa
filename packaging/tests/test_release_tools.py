@@ -2,7 +2,9 @@ import importlib.util
 from pathlib import Path
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
@@ -149,6 +151,41 @@ class ReleaseToolsTest(unittest.TestCase):
                     archive.read("sherpa-1.2.3-windows-x86_64/bin/sherpa.exe"),
                     b"native",
                 )
+
+    def test_native_archive_rejects_an_empty_version(self):
+        with self.assertRaisesRegex(ValueError, "archive version"):
+            release_tools.archive_name("", "windows-x86_64")
+
+    def test_archive_command_reads_version_from_environment(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            install = root / "install"
+            (install / "bin").mkdir(parents=True)
+            (install / "bin" / "sherpa.exe").write_bytes(b"native")
+            arguments = SimpleNamespace(
+                install_directory=install,
+                output_directory=root / "artifacts",
+                version=None,
+                platform="windows-x86_64",
+                epoch=None,
+            )
+
+            with patch.dict(
+                release_tools.os.environ,
+                {
+                    "SHERPA_PACKAGE_VERSION": "1.2.3",
+                    "SOURCE_DATE_EPOCH": "1700000000",
+                },
+            ):
+                release_tools.command_archive(arguments)
+
+            self.assertTrue(
+                (
+                    root
+                    / "artifacts"
+                    / "sherpa-1.2.3-windows-x86_64.zip"
+                ).is_file()
+            )
 
 
 if __name__ == "__main__":

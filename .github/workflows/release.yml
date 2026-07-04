@@ -107,7 +107,6 @@ jobs:
           python packaging/scripts/release_tools.py archive
           --install-directory stage
           --output-directory artifacts
-          --version "$SHERPA_PACKAGE_VERSION"
           --platform "${{ matrix.platform }}"
 
       - name: Stage Python wheel

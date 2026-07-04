@@ -47,7 +47,7 @@ sha256sum --check SHA256SUMS
 GitHub also records build provenance for the release artifacts. With the GitHub CLI:
 
 ```sh
-gh attestation verify sherpa-0.1.1-linux-x86_64.tar.gz --repo sre0089/sherpa
+gh attestation verify sherpa-0.1.2-linux-x86_64.tar.gz --repo sre0089/sherpa
 ```
 
 The provenance proves that GitHub Actions built the artifact from this repository and tag. Sherpa

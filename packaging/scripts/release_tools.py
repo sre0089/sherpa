@@ -176,6 +176,8 @@ def write_checksums(paths: list[Path], output: Path) -> None:
 
 
 def archive_name(version: str, platform: str) -> str:
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError(f"archive version must have form MAJOR.MINOR.PATCH: {version}")
     suffix = ".zip" if platform.startswith("windows-") else ".tar.gz"
     return f"sherpa-{version}-{platform}{suffix}"
 
@@ -277,10 +279,13 @@ def command_archive(arguments: argparse.Namespace) -> None:
     epoch_value = arguments.epoch or os.environ.get("SOURCE_DATE_EPOCH")
     if not epoch_value or not str(epoch_value).isdigit():
         raise ValueError("SOURCE_DATE_EPOCH or --epoch is required")
+    version = arguments.version or os.environ.get("SHERPA_PACKAGE_VERSION")
+    if not version:
+        raise ValueError("SHERPA_PACKAGE_VERSION or --version is required")
     create_archive(
         arguments.install_directory,
         arguments.output_directory,
-        arguments.version,
+        version,
         arguments.platform,
         int(epoch_value),
     )
@@ -317,7 +322,7 @@ def parser() -> argparse.ArgumentParser:
     archive_command = subcommands.add_parser("archive")
     archive_command.add_argument("--install-directory", type=Path, required=True)
     archive_command.add_argument("--output-directory", type=Path, required=True)
-    archive_command.add_argument("--version", required=True)
+    archive_command.add_argument("--version")
     archive_command.add_argument("--platform", required=True)
     archive_command.add_argument("--epoch")
     archive_command.set_defaults(function=command_archive)
