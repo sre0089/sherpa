@@ -146,7 +146,11 @@ sherpa_enable_warnings(sherpa_server_core)
 
 add_executable(sherpa src/cli/graph_export_command.cpp src/cli/main.cpp)
 target_compile_features(sherpa PRIVATE cxx_std_20)
-set_target_properties(sherpa PROPERTIES CXX_EXTENSIONS OFF)
+set_target_properties(
+  sherpa
+  PROPERTIES CXX_EXTENSIONS OFF
+             ARCHIVE_OUTPUT_NAME sherpa-cli
+)
 target_link_libraries(sherpa PRIVATE Sherpa::core CLI11::CLI11)
 sherpa_enable_warnings(sherpa)
 
