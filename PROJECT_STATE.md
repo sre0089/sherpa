@@ -1,6 +1,6 @@
 # Project State
 
-Last verified: 2026-07-02
+Last verified: 2026-07-04
 
 This file is the concise handoff between development sessions. The repository and linked detailed
 documentation remain authoritative. Update this file after every completed milestone or major work
@@ -10,15 +10,17 @@ session.
 
 - Milestone 16, packaging and release hardening, is in progress.
 - Release automation and packaging are implemented on `main`.
-- Public Homebrew and PyPI publication remains gated on external repository, environment, and
-  trusted-publisher setup.
+- Version `0.1.2` is published through GitHub Releases, `sre0089/homebrew-tap`, and the
+  `sherpa-code` PyPI distribution.
+- Final Homebrew installation verification is blocked on this Mac until its Command Line Tools are
+  updated to the version required by Homebrew.
 
 ## Repository status
 
 - Repository: `https://github.com/sre0089/sherpa`
 - Active branch: `main`
-- State baseline: `46f08f2` (`feat: add release packaging foundation`)
-- `main` matched `origin/main` after the feature push; this handoff update was then prepared.
+- State baseline: `15d1bf4` (`fix: preserve version in Windows release archive`)
+- Before this handoff update, `main` matched `origin/main` and the working tree was clean.
 - License: MIT
 
 ## Completed features
@@ -64,11 +66,17 @@ session.
 - Tag-validated GitHub release automation for Linux x86-64, macOS arm64/x86-64, and Windows
   x86-64, with deterministic native archives, platform wheels, SHA-256 checksums, and GitHub build
   provenance.
-- Generated binary Homebrew formula and separate protected publishing workflows for the future
-  `sre0089/homebrew-tap` and `sherpa-code` PyPI distribution.
+- Generated binary Homebrew formula and separate protected publishing workflows for
+  `sre0089/homebrew-tap` and the `sherpa-code` PyPI distribution.
+- Public `0.1.2` native archives and platform wheels with verified checksums and provenance.
 
 ## Latest relevant commits
 
+- `15d1bf4` — preserve validated versions in cross-shell archive generation and add regression
+  coverage.
+- `292fc79` — align Sherpa and static vcpkg MSVC runtime linkage.
+- `28aa040` — make Windows release artifacts self-contained and add installed-release CI coverage.
+- `ba770e6` — update project state after the Milestone 16 packaging foundation.
 - `46f08f2` — deterministic native archives, platform wheels, release/publisher workflows,
   provenance, installation/release docs, ADR, and packaging tests.
 - `a57c451` — update project state after successful Milestone 15 CI.
@@ -87,16 +95,22 @@ session.
 
 - No open GitHub issues were present when this file was verified.
 - No known failing local tests or CI jobs.
+- The immutable `v0.1.0` tag has no release because its Windows package check failed. The
+  superseded GitHub-only `v0.1.1` release has a malformed Windows archive filename; neither
+  version was published to Homebrew or PyPI. Use `0.1.2`.
+- Homebrew fetched and trusted the public `0.1.2` formula, but this verification host rejected
+  installation before unpacking because its Apple Command Line Tools are older than Homebrew
+  requires.
 - Documented analysis and scalability limitations below are known constraints, not currently tracked
   bug reports.
 
 ## Next priorities
 
-1. Create `sre0089/homebrew-tap`, its protected `homebrew` environment, and
-   `HOMEBREW_TAP_TOKEN`.
-2. Configure the `sherpa-code` PyPI pending trusted publisher and matching `pypi` environment.
-3. Tag `v0.1.0`, verify all GitHub release artifacts, publish Homebrew/PyPI, and test both clean
-   installation paths before declaring Milestone 16 complete.
+1. Update this Mac's Apple Command Line Tools to the version requested by Homebrew.
+2. Rerun `brew install sre0089/tap/sherpa`, `brew test sre0089/tap/sherpa`, and
+   `sherpa --version`.
+3. Mark Milestone 16 complete after that final clean-install check.
+4. Define Milestone 17, LLM and assistant integration, and wait for explicit approval.
 
 ## Key design decisions
 
@@ -189,7 +203,7 @@ See [`docs/limitations.md`](docs/limitations.md) and
 ## Testing and CI status
 
 - Local verification: `cmake --build --preset dev` and
-  `ctest --preset dev --output-on-failure` passed 91/91 tests on 2026-07-02.
+  `ctest --preset dev --output-on-failure` passed 91/91 tests on 2026-07-04.
 - Coverage includes unit, integration, CLI, migration, ambiguity, deterministic output,
   incremental reuse, deletion, relationship re-resolution, rollback behavior, public API behavior,
   plugin registration/order/failure semantics, build-tree consumption, and installed-package
@@ -198,11 +212,20 @@ See [`docs/limitations.md`](docs/limitations.md) and
   Server framing/lifecycle/cancellation, process execution, Node transport, and Node-to-server
   integration are also covered. Release coverage includes version/changelog validation, exact
   formula checksums, wheel staging, sorted checksums, and byte-reproducible tar/zip archives.
-- Milestone 16 feature CI: GitHub Actions run
-  [`#38`](https://github.com/sre0089/sherpa/actions/runs/28567985967) completed successfully for:
+- Latest feature CI: GitHub Actions run
+  [`#42`](https://github.com/sre0089/sherpa/actions/runs/28700528103) completed successfully for:
   - `ubuntu-latest`
   - `macos-latest`
   - `windows-2022`
+- Windows CI also configures, builds, installs, and executes the static release tree.
+- GitHub release run
+  [`v0.1.2`](https://github.com/sre0089/sherpa/actions/runs/28715867223) built and validated all
+  four native archives and platform wheels, checksums, and provenance.
+- `Publish PyPI` run
+  [`#1`](https://github.com/sre0089/sherpa/actions/runs/28716070226) and `Publish Homebrew` run
+  [`#1`](https://github.com/sre0089/sherpa/actions/runs/28716070624) completed successfully.
+- A clean isolated PyPI install selected the macOS arm64 wheel and returned `0.1.2` from
+  `sherpa --version`.
 - The optional benchmark target builds locally but is not part of the default CI matrix.
 
 ## Milestone roadmap
@@ -213,6 +236,6 @@ The roadmap is provisional; approve and complete one milestone at a time.
 13. Plugin and extensibility model — complete.
 14. Editor/VS Code integration foundation — complete.
 15. Additional language support — complete (Python).
-16. Packaging and release hardening for GitHub, Homebrew, and PyPI — in progress; automation is
-    implemented, external publisher setup and the first verified release remain.
+16. Packaging and release hardening for GitHub, Homebrew, and PyPI — in progress; `0.1.2` is
+    public, with final Homebrew installation verification pending a host toolchain update.
 17. LLM and assistant integration.
