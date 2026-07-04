@@ -6,6 +6,14 @@ notes, while patch releases preserve the current public API version.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-07-04
+
+### Fixed
+
+- Build Windows release artifacts with static vcpkg dependencies so installed executables run
+  outside the build tree.
+- Add an installed Windows release smoke test to normal cross-platform CI.
+
 ## [0.1.0] - 2026-07-02
 
 ### Added
@@ -19,5 +27,6 @@ notes, while patch releases preserve the current public API version.
 - Tag-driven native release archives, checksums, provenance, Homebrew formula generation, and
   `sherpa-code` Python wheel packaging.
 
-[Unreleased]: https://github.com/sre0089/sherpa/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sre0089/sherpa/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/sre0089/sherpa/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sre0089/sherpa/releases/tag/v0.1.0

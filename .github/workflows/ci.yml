@@ -53,3 +53,27 @@ jobs:
 
       - name: Test
         run: ctest --preset "${{ matrix.preset }}"
+
+      - name: Configure installed Windows release
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: >-
+          cmake --preset release-windows
+          "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+
+      - name: Build installed Windows release
+        if: runner.os == 'Windows'
+        run: cmake --build --preset release-windows
+
+      - name: Smoke-test installed Windows release
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake --install build/release-windows --prefix build/release-stage --config Release
+          $actual = (& build/release-stage/bin/sherpa.exe --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) {
+            throw "installed sherpa exited with status $LASTEXITCODE"
+          }
+          if (-not $actual) {
+            throw "installed sherpa returned an empty version"
+          }

@@ -27,7 +27,7 @@ Package names are external state and must be checked again immediately before fi
 2. Move user-facing entries from `Unreleased` into a matching `CHANGELOG.md` version section.
 3. Run the full local build and test suite.
 4. Merge to `main` and wait for Ubuntu, macOS, and Windows CI.
-5. Create and push an annotated tag such as `v0.1.0`.
+5. Create and push an annotated tag such as `v0.2.0`.
 
 The release workflow rejects tags that do not exactly match the CMake version or lack changelog
 notes.

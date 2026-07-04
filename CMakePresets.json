@@ -56,7 +56,8 @@
         "rhs": "Windows"
       },
       "cacheVariables": {
-        "BUILD_TESTING": "OFF"
+        "BUILD_TESTING": "OFF",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static"
       }
     }
   ],

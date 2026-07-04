@@ -94,7 +94,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $actual = & stage/bin/sherpa.exe --version
+          $actual = (& stage/bin/sherpa.exe --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) {
+            throw "installed sherpa exited with status $LASTEXITCODE"
+          }
           if ($actual -ne $env:SHERPA_PACKAGE_VERSION) {
             throw "expected $env:SHERPA_PACKAGE_VERSION, got $actual"
           }
@@ -136,7 +139,10 @@ jobs:
         run: |
           python -m venv wheel-test
           wheel-test/Scripts/python.exe -m pip install --no-index (Get-ChildItem artifacts/*.whl)
-          $actual = & wheel-test/Scripts/sherpa.exe --version
+          $actual = (& wheel-test/Scripts/sherpa.exe --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) {
+            throw "wheel-installed sherpa exited with status $LASTEXITCODE"
+          }
           if ($actual -ne $env:SHERPA_PACKAGE_VERSION) {
             throw "expected $env:SHERPA_PACKAGE_VERSION, got $actual"
           }
