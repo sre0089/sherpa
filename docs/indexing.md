@@ -9,6 +9,39 @@ snapshot:
 - deleted files are omitted from the new snapshot;
 - relationships are rebuilt across the complete repository for cross-file correctness.
 
+## Basic workflow
+
+Index the repository root:
+
+```sh
+cd /path/to/repository
+sherpa index .
+```
+
+Then query from the same directory:
+
+```sh
+sherpa query symbol main
+sherpa query file src/main.cpp
+```
+
+To index or query a different repository without changing directories:
+
+```sh
+sherpa index /path/to/other/repository
+sherpa query file src/component.cpp --repo /path/to/other/repository
+```
+
+Sherpa stores its default SQLite index in the platform cache location for the indexed repository.
+Use `--database <path>` when a script, test, or integration needs an explicit database file.
+
+```sh
+sherpa index . --database /tmp/sherpa.sqlite
+sherpa query symbol main --database /tmp/sherpa.sqlite
+```
+
+## Incremental refresh
+
 The CLI reports added, modified, unchanged, deleted, parsed, and reused file counts. It also reports
 elapsed milliseconds for scanning, cache loading, parsing, relationship resolution, persistence,
 and the complete operation. These timings are diagnostic measurements rather than a stable

@@ -22,6 +22,38 @@ platform cache. Queries are read-only and fail if the repository has no complete
 `sherpa query callers` and `sherpa query callees` are the preferred grouped forms; the top-level
 `sherpa callers` and `sherpa callees` aliases remain supported.
 
+## Common tasks
+
+Look up a symbol by qualified name:
+
+```sh
+sherpa query symbol Calculator::add
+```
+
+If the name is ambiguous, narrow it by displayed signature, definition file, or both:
+
+```sh
+sherpa query symbol add --signature 'add(int left, int right)' --file src/calculator.cpp
+```
+
+Inspect a file by repository-relative path:
+
+```sh
+sherpa query file src/calculator.cpp
+```
+
+Use Python module-qualified names for Python code:
+
+```sh
+sherpa query symbol app.service::Service::process
+```
+
+Return JSON for scripts:
+
+```sh
+sherpa query callers Calculator::add --format json
+```
+
 ## Query surface
 
 `query symbol <name>` resolves a definition using the standard symbol-selection rules and reports

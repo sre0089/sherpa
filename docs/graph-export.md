@@ -11,6 +11,18 @@ sherpa export graph.json --repo /path/to/repository
 `--repo` defaults to the current directory. `--database` selects an explicit index file. The output
 path is required. Existing files are rejected unless `--force` is provided.
 
+Typical automation flow:
+
+```sh
+cd /path/to/repository
+sherpa index .
+sherpa export graph.json --force
+```
+
+The exported file is intended for code browsers, review tools, documentation generators,
+assistant-context pipelines, and other consumers that need a repository-wide graph without reading
+Sherpa's internal SQLite database.
+
 ## Contract
 
 Version 1 exports:
