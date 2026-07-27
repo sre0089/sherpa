@@ -1,6 +1,6 @@
 # Project State
 
-Last verified: 2026-07-04
+Last verified: 2026-07-27
 
 This file is the concise handoff between development sessions. The repository and linked detailed
 documentation remain authoritative. Update this file after every completed milestone or major work
@@ -13,14 +13,16 @@ session.
 - Version `0.1.2` is published through GitHub Releases, `sre0089/homebrew-tap`, and the
   `sherpa-code` PyPI distribution.
 - Clean PyPI and Homebrew installations have been verified.
+- Public repository polish is complete: README, installation docs, usage docs, contribution/support
+  docs, issue templates, package descriptions, and CLI help text reflect the published tool state.
 - The next proposed milestone is Milestone 17, LLM and assistant integration. It is not approved.
 
 ## Repository status
 
 - Repository: `https://github.com/sre0089/sherpa`
 - Active branch: `main`
-- State baseline: `26b49b3` (`docs: record v0.1.2 publication status`)
-- Before this handoff update, `main` matched `origin/main` and the working tree was clean.
+- State baseline before repository-polish commits: `5410e11` (`docs: complete milestone 16`)
+- This handoff records five public repository polish commits on `main`.
 - License: MIT
 
 ## Completed features
@@ -72,6 +74,12 @@ session.
 
 ## Latest relevant commits
 
+- `205e163` — polish public contribution surface, issue templates, support/security docs, VS Code
+  metadata, and index help text.
+- `3f532c2` — add practical indexing, querying, and graph-export examples.
+- `676d9eb` — refresh installation, release, and PyPI package guidance for the published channels.
+- `ab38bac` — improve the repository landing page for public users.
+- `5410e11` — complete Milestone 16 project-state handoff.
 - `26b49b3` — record the public `0.1.2` release and publication verification state.
 - `15d1bf4` — preserve validated versions in cross-shell archive generation and add regression
   coverage.
@@ -117,6 +125,8 @@ session.
   relationships remain distinguishable and evidence-bearing.
 - SQLite is an internal cache, not a public integration contract.
 - Graph/query JSON formats are explicitly versioned and deterministic.
+- Public-facing documentation should present Sherpa as an installable tool first; milestone and
+  internal handoff details stay in project-state and roadmap documentation.
 - Query readers open completed indexes read-only.
 - Symbol selection is exact and deterministic; ambiguity requires explicit disambiguation.
 - Confirmed dependency paths take precedence over possible paths.
@@ -200,7 +210,7 @@ See [`docs/limitations.md`](docs/limitations.md) and
 ## Testing and CI status
 
 - Local verification: `cmake --build --preset dev` and
-  `ctest --preset dev --output-on-failure` passed 91/91 tests on 2026-07-04.
+  `ctest --preset dev --output-on-failure` passed 91/91 tests on 2026-07-27.
 - Coverage includes unit, integration, CLI, migration, ambiguity, deterministic output,
   incremental reuse, deletion, relationship re-resolution, rollback behavior, public API behavior,
   plugin registration/order/failure semantics, build-tree consumption, and installed-package
@@ -227,6 +237,9 @@ See [`docs/limitations.md`](docs/limitations.md) and
   the installed command returned `0.1.2`.
 - Final handoff CI run
   [`#43`](https://github.com/sre0089/sherpa/actions/runs/28716275812) completed successfully on
+  Ubuntu, macOS, and Windows.
+- Repository-polish CI run
+  [`#45`](https://github.com/sre0089/sherpa/actions/runs/30314825682) completed successfully on
   Ubuntu, macOS, and Windows.
 - The optional benchmark target builds locally but is not part of the default CI matrix.
 

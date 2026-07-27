@@ -6,6 +6,13 @@ notes, while patch releases preserve the current public API version.
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the public repository landing page, installation docs, and usage examples now that
+  Homebrew and PyPI distribution are live.
+- Add GitHub issue templates, support guidance, and clearer contributor/security documentation.
+- Update user-facing CLI and VS Code descriptions to include Python support.
+
 ## [0.1.2] - 2026-07-04
 
 ### Fixed
