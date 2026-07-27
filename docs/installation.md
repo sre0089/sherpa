@@ -6,7 +6,7 @@ package metadata, license, README, and changelog.
 
 ## Homebrew
 
-After the Homebrew tap has been created and the first release published:
+Use Homebrew when you want the native CLI on macOS or Linux:
 
 ```sh
 brew install sre0089/tap/sherpa
@@ -18,25 +18,26 @@ Sherpa or vcpkg dependencies on the user's machine.
 
 ## pipx or pip
 
-After the `sherpa-code` PyPI project has been configured and the first wheels published:
+Use `pipx` when you want a Python-package-manager install for the CLI:
 
 ```sh
 pipx install sherpa-code
 sherpa --version
 ```
 
-`python -m pip install sherpa-code` also works, but `pipx` keeps command-line applications isolated.
-The wheel bundles the native `sherpa` and `sherpa-server` executables and adds small Python
-launchers. It does not expose a Python API. The package requires Python 3.9 or newer to run its
-launchers.
+`python -m pip install --user sherpa-code` also works, but `pipx` keeps command-line applications
+isolated. The wheel bundles the native `sherpa` and `sherpa-server` executables and adds small
+Python launchers. It does not expose a Python API. The package requires Python 3.9 or newer to run
+its launchers.
 
 The distribution name cannot be `sherpa`: that name is owned by an unrelated astronomy package on
 PyPI.
 
 ## GitHub archives
 
-Download the archive matching the operating system and architecture from the GitHub release.
-Extract it and place the executables from `bin/` on `PATH`.
+Download the archive matching the operating system and architecture from the
+[latest GitHub release](https://github.com/sre0089/sherpa/releases/latest). Extract it and place the
+executables from `bin/` on `PATH`.
 
 Every release contains `SHA256SUMS`. Verify a downloaded artifact before using it:
 
@@ -52,6 +53,24 @@ gh attestation verify sherpa-0.1.2-linux-x86_64.tar.gz --repo sre0089/sherpa
 
 The provenance proves that GitHub Actions built the artifact from this repository and tag. Sherpa
 does not yet apply Apple Developer ID or Windows Authenticode signatures.
+
+## Verify the install
+
+Any installation path should provide both executables:
+
+```sh
+sherpa --version
+sherpa-server --version
+```
+
+To verify indexing and querying on a real repository:
+
+```sh
+cd /path/to/repository
+sherpa index .
+sherpa query symbol main
+sherpa query file src/main.cpp
+```
 
 ## Build from source
 

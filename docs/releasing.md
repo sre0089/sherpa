@@ -4,9 +4,15 @@ Sherpa releases are immutable, tag-driven builds. A tag does not publish directl
 PyPI; it first creates and validates one GitHub release. The two external publishers are separate,
 manual workflows so a missing credential cannot leave a partially published GitHub release.
 
-## One-time external setup
+## External publishing setup
 
-Before the first public package release:
+The public publishing setup is already in place for `sre0089/sherpa`:
+
+- GitHub Releases are the source of truth for native archives, wheels, checksums, and provenance.
+- Homebrew publishes through `sre0089/homebrew-tap`.
+- PyPI publishes the CLI distribution as `sherpa-code`.
+
+For a new repository or replacement publisher setup:
 
 1. Create the public repository `sre0089/homebrew-tap` with a `Formula/` directory.
 2. Create a fine-grained GitHub token with contents write access to that repository.
@@ -19,7 +25,8 @@ Before the first public package release:
    - environment: `pypi`
 5. Create the matching `pypi` GitHub environment. No long-lived PyPI API token is used.
 
-Package names are external state and must be checked again immediately before first publication.
+Package names are external state and should be checked before changing release ownership or package
+identity.
 
 ## Prepare a release
 
@@ -60,7 +67,14 @@ After inspecting the GitHub release:
    wheels under the `sherpa-code` distribution.
 2. Run `Publish Homebrew` with the same tag. It copies the generated formula into
    `sre0089/homebrew-tap` and pushes one formula-update commit.
-3. Verify installation in clean environments with `pipx install sherpa-code` and
-   `brew install sre0089/tap/sherpa`.
+3. Verify installation in clean environments:
+
+   ```sh
+   pipx install sherpa-code
+   sherpa --version
+
+   brew install sre0089/tap/sherpa
+   sherpa --version
+   ```
 
 Do not reuse or move release tags. A correction requires a new patch version.
