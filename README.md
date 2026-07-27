@@ -1,15 +1,82 @@
 # Sherpa
 
-Sherpa is a local-first codebase intelligence tool. It will turn source code into an
-evidence-backed graph of files, symbols, and relationships.
+Sherpa is a local-first codebase intelligence CLI for C, C++, and Python repositories. It indexes
+source code into an evidence-backed graph of files, symbols, calls, includes/imports, and parser
+diagnostics, then answers questions from that local index.
 
-The project is under active development. Sherpa indexes C, C++, and Python files and uses
-tree-sitter to extract functions, methods, classes, structs, includes/imports, calls, source
-locations, and parser diagnostics into a local SQLite database. It records evidence-backed
-`defines`, `calls`, and `includes` relationships while preserving ambiguous and unresolved
-references.
+Sherpa is designed for tools and developers that need deterministic, inspectable code intelligence
+without sending source code to a hosted service.
 
-## Build
+## Install
+
+```sh
+# macOS or Linux through Homebrew
+brew install sre0089/tap/sherpa
+
+# Python package manager install for the CLI
+pipx install sherpa-code
+```
+
+The PyPI distribution is named `sherpa-code` because `sherpa` belongs to an unrelated project. It
+still installs the `sherpa` and `sherpa-server` commands.
+
+Native archives for Linux x86-64, macOS arm64/x86-64, and Windows x86-64 are attached to each
+GitHub release. See [Installation](docs/installation.md) for verification, archive installs, and
+source builds.
+
+## Quickstart
+
+```sh
+cd /path/to/repository
+sherpa index .
+
+sherpa query symbol main
+sherpa query file src/main.cpp
+sherpa query callers qualified::symbol
+sherpa query callees qualified::symbol
+sherpa impact src/main.cpp
+sherpa path caller::symbol callee::symbol
+sherpa export graph.json
+```
+
+Queries use the current directory as the repository by default. Use `--repo <path>` to query a
+different indexed repository, `--database <path>` to use an explicit SQLite index, and
+`--format json` for machine-readable output.
+
+## What Sherpa can answer
+
+- “Where is this symbol defined?”
+- “What functions call this function?”
+- “What does this function call?”
+- “What files or symbols may be impacted by changing this file?”
+- “Is there a directed call path from one function to another?”
+- “Can I export a deterministic graph for another tool?”
+
+Sherpa records confidence, source locations, and provenance for relationships. Ambiguous or
+unresolved references are preserved instead of guessed away.
+
+## Supported languages
+
+Sherpa currently indexes:
+
+- C and C++: `.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hh`, `.hpp`, `.hxx`, `.inc`
+- Python: `.py`, `.pyi`
+
+Analysis is syntax-based. Sherpa does not run compilers, preprocessors, interpreters, or build
+systems. See [Analysis limitations](docs/limitations.md) for the exact boundary.
+
+## Integrations
+
+- The CLI provides text and versioned JSON output. See [Querying](docs/querying.md) and
+  [Query JSON](docs/query-json.md).
+- `sherpa export` writes a deterministic graph JSON document. See [Graph export](docs/graph-export.md).
+- C++20 consumers can embed Sherpa through `sherpa::api::Client`. See
+  [Public C++ API](docs/public-api.md).
+- Hosts can register explicitly linked observer plugins. See [Plugin API](docs/plugin-api.md).
+- Editors can launch `sherpa-server` over JSON-RPC. See
+  [Editor integration](docs/editor-integration.md) and the initial [VS Code extension](editors/vscode/).
+
+## Build from source
 
 Prerequisites: a C++20 compiler, CMake 3.25+, Ninja, and vcpkg.
 
@@ -19,69 +86,13 @@ cmake --build --preset dev
 ctest --preset dev
 ```
 
-## Install
+## Project status
 
-Milestone 16 prepares three release channels:
+Current release: `0.1.2`.
 
-```sh
-# Homebrew tap
-brew install sre0089/tap/sherpa
-
-# PyPI CLI distribution (recommended)
-pipx install sherpa-code
-```
-
-The PyPI distribution is named `sherpa-code` because `sherpa` belongs to an unrelated project. It
-still installs the `sherpa` and `sherpa-server` commands. These commands become available after the
-first signed-off release is published and the external Homebrew tap and PyPI trusted publisher are
-configured. Native archives are attached directly to each GitHub release.
-
-See [Installation](docs/installation.md) for platforms and verification.
-
-Sherpa also installs a C++20 library and CMake package. Embedded consumers use
-`<sherpa/api/client.hpp>` and link `Sherpa::Sherpa`; see the
-[public C++ API](docs/public-api.md). Hosts can also register explicitly linked observers through
-the versioned [plugin API](docs/plugin-api.md).
-
-Editor integrations can launch the installed `sherpa-server` JSON-RPC process. See
-[editor integration](docs/editor-integration.md) and the initial
-[VS Code extension](editors/vscode/).
-
-## Use
-
-```sh
-./build/dev/sherpa index /path/to/repository
-cd /path/to/repository
-sherpa query symbol qualified::symbol
-sherpa query symbol overloaded --signature 'overloaded(int value)'
-sherpa query file src/file.cpp
-sherpa query callers qualified::symbol
-sherpa query callees qualified::symbol
-sherpa callers qualified::symbol
-sherpa callees qualified::symbol
-sherpa impact src/file.cpp
-sherpa impact qualified::symbol
-sherpa path caller::symbol callee::symbol
-sherpa export graph.json
-```
-
-Queries use the current directory as the repository by default. `sherpa query ...` is the grouped
-read-only query surface; the top-level `callers` and `callees` commands remain as compatibility
-aliases. Use `--repo <path>` to query another repository, `--database <path>` to override the
-platform cache location, and `--format json` for machine-readable output. See
-[Indexing](docs/indexing.md) for incremental refresh behavior,
-[Querying the graph](docs/querying.md) for lookup rules, and the
-[Query JSON contract](docs/query-json.md) for automation. See
-[Graph export](docs/graph-export.md) for the versioned interchange format.
-[Release process](docs/releasing.md) documents artifact creation and publisher setup.
-
-## Status
-
-Sherpa currently discovers `.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hh`, `.hpp`, `.hxx`, `.inc`,
-`.py`, and `.pyi` files. It performs syntax-based analysis only: overload resolution, type
-inference, dynamic dispatch, preprocessor expansion, and compiler/interpreter-accurate semantics
-are not implemented. Call and dependency resolution is intentionally conservative and every result
-carries status, confidence, and provenance.
+Sherpa is pre-1.0 and actively developed, but the current CLI, JSON output, public C++ API,
+plugin API, editor protocol, and release channels are documented and versioned. User-facing changes
+are tracked in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
