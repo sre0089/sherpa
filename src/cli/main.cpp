@@ -224,7 +224,7 @@ int main(int argc, char** argv) {
 
   std::filesystem::path repository_path;
   std::filesystem::path database_path;
-  auto* index_command = app.add_subcommand("index", "Index C and C++ files in a repository");
+  auto* index_command = app.add_subcommand("index", "Index C, C++, and Python files in a repository");
   index_command->add_option("repo", repository_path, "Repository path")->required();
   index_command->add_option("--database", database_path, "Explicit SQLite database path");
 

@@ -1,7 +1,7 @@
 {
   "name": "sherpa-code-intelligence",
   "displayName": "Sherpa Code Intelligence",
-  "description": "Local evidence-backed C and C++ codebase intelligence",
+  "description": "Local evidence-backed C, C++, and Python codebase intelligence",
   "version": "0.1.0",
   "publisher": "sherpa-project",
   "license": "MIT",
