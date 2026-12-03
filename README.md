@@ -27,17 +27,20 @@ source builds.
 ## Quickstart
 
 ```sh
-cd /path/to/repository
+git clone https://github.com/sre0089/sherpa.git
+cd sherpa/tests/fixtures/basic_cpp
 sherpa index .
-
-sherpa query symbol main
-sherpa query file src/main.cpp
-sherpa query callers qualified::symbol
-sherpa query callees qualified::symbol
-sherpa impact src/main.cpp
-sherpa path caller::symbol callee::symbol
-sherpa export graph.json
+sherpa query callees main
 ```
+
+The fixture's `main` calls one method. Sherpa shows the source of that call:
+
+```text
+Callees of main (src/main.cpp:3)
+  Calculator::add [resolved, low] at src/main.cpp:5:10
+```
+
+To explore your own codebase, run `sherpa index .` from its root.
 
 Queries use the current directory as the repository by default. Use `--repo <path>` to query a
 different indexed repository, `--database <path>` to use an explicit SQLite index, and
@@ -91,8 +94,8 @@ ctest --preset dev
 Current release: `0.1.2`.
 
 Sherpa is pre-1.0 and actively developed, but the current CLI, JSON output, public C++ API,
-plugin API, editor protocol, and release channels are documented and versioned. User-facing changes
-are tracked in [CHANGELOG.md](CHANGELOG.md).
+plugin API, editor protocol, and release channels are documented and versioned. Release notes are on
+[GitHub Releases](https://github.com/sre0089/sherpa/releases).
 
 ## License
 

@@ -31,13 +31,13 @@ identity.
 ## Prepare a release
 
 1. Update `project(... VERSION ...)` in `CMakeLists.txt`.
-2. Move user-facing entries from `Unreleased` into a matching `CHANGELOG.md` version section.
-3. Run the full local build and test suite.
-4. Merge to `main` and wait for Ubuntu, macOS, and Windows CI.
-5. Create and push an annotated tag such as `v0.2.0`.
+2. Run the full local build and test suite.
+3. Merge to `main` and wait for Ubuntu, macOS, and Windows CI.
+4. Create an annotated tag (for example, `git tag -a v0.2.0`). In the editor, describe
+   the changes users should know about, then push the tag.
 
-The release workflow rejects tags that do not exactly match the CMake version or lack changelog
-notes.
+The workflow checks that the tag matches the CMake version and publishes the tag annotation
+as the GitHub release notes.
 
 ## GitHub release artifacts
 

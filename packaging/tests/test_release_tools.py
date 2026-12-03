@@ -16,22 +16,13 @@ SPEC.loader.exec_module(release_tools)
 
 
 class ReleaseToolsTest(unittest.TestCase):
-    def test_release_validation_matches_cmake_and_changelog(self):
+    def test_release_validation_matches_cmake_version(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "CMakeLists.txt").write_text(
                 "project(\n  sherpa\n  VERSION 1.2.3\n)\n", encoding="utf-8"
             )
-            (root / "CHANGELOG.md").write_text(
-                "# Changelog\n\n## [1.2.3] - 2026-07-02\n\n- Stable release.\n",
-                encoding="utf-8",
-            )
-            notes = root / "notes.md"
-
-            version = release_tools.validate_release(root, "v1.2.3", notes)
-
-            self.assertEqual(version, "1.2.3")
-            self.assertEqual(notes.read_text(encoding="utf-8"), "- Stable release.\n")
+            self.assertEqual(release_tools.validate_release(root, "v1.2.3"), "1.2.3")
 
     def test_release_validation_rejects_mismatched_tag(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -39,10 +30,6 @@ class ReleaseToolsTest(unittest.TestCase):
             (root / "CMakeLists.txt").write_text(
                 "project(sherpa VERSION 1.2.3 LANGUAGES CXX)\n", encoding="utf-8"
             )
-            (root / "CHANGELOG.md").write_text(
-                "## [1.2.3]\n\n- Release.\n", encoding="utf-8"
-            )
-
             with self.assertRaisesRegex(ValueError, "does not match"):
                 release_tools.validate_release(root, "v1.2.4")
 
