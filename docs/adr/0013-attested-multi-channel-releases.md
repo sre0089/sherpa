@@ -7,7 +7,7 @@ Accepted
 ## Decision
 
 Sherpa creates releases only from semantic-version tags that exactly match the CMake project
-version and a non-empty changelog section. GitHub Actions builds native archives and platform
+version. The annotated tag supplies the GitHub release notes. GitHub Actions builds native archives and platform
 wheels on the target operating systems, validates the installed commands, publishes SHA-256
 checksums, and records GitHub build-provenance attestations.
 

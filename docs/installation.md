@@ -2,7 +2,7 @@
 
 Sherpa publishes native archives for Linux x86-64, macOS arm64 and x86-64, and Windows x86-64.
 Each archive contains `sherpa`, `sherpa-server`, the static C++ library, public headers, CMake
-package metadata, license, README, and changelog.
+package metadata, license, and README.
 
 ## Homebrew
 

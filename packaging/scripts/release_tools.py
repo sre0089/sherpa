@@ -37,27 +37,9 @@ def project_version(cmake_file: Path) -> str:
     return match.group(1)
 
 
-def changelog_notes(changelog: Path, version: str) -> str:
-    contents = changelog.read_text(encoding="utf-8")
-    heading = re.compile(
-        rf"^## \[{re.escape(version)}\](?: - [0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}})?\s*$",
-        re.MULTILINE,
-    )
-    match = heading.search(contents)
-    if not match:
-        raise ValueError(f"CHANGELOG.md has no release section for {version}")
-    next_heading = re.search(r"^## \[", contents[match.end() :], re.MULTILINE)
-    end = match.end() + next_heading.start() if next_heading else len(contents)
-    notes = contents[match.end() : end].strip()
-    if not notes:
-        raise ValueError(f"CHANGELOG.md release section for {version} is empty")
-    return notes + "\n"
-
-
 def validate_release(
     root: Path,
     tag: str,
-    notes_output: Path | None = None,
     github_environment: Path | None = None,
 ) -> str:
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
@@ -65,9 +47,6 @@ def validate_release(
     version = project_version(root / "CMakeLists.txt")
     if tag != f"v{version}":
         raise ValueError(f"tag {tag} does not match CMake project version {version}")
-    notes = changelog_notes(root / "CHANGELOG.md", version)
-    if notes_output:
-        notes_output.write_text(notes, encoding="utf-8", newline="\n")
     if github_environment:
         epoch = subprocess.check_output(
             ["git", "-C", str(root), "log", "-1", "--format=%ct"],
@@ -254,7 +233,7 @@ def command_validate(arguments: argparse.Namespace) -> None:
             raise ValueError("GITHUB_ENV is not set")
         github_environment = Path(value)
     version = validate_release(
-        arguments.root, arguments.tag, arguments.notes_output, github_environment
+        arguments.root, arguments.tag, github_environment
     )
     print(version)
 
@@ -298,7 +277,6 @@ def parser() -> argparse.ArgumentParser:
     validate = subcommands.add_parser("validate")
     validate.add_argument("--root", type=Path, required=True)
     validate.add_argument("--tag", required=True)
-    validate.add_argument("--notes-output", type=Path)
     validate.add_argument("--github-environment", action="store_true")
     validate.set_defaults(function=command_validate)
 
