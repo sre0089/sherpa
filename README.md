@@ -1,11 +1,7 @@
 # Sherpa
 
-Sherpa is a local-first codebase intelligence CLI for C, C++, and Python repositories. It indexes
-source code into an evidence-backed graph of files, symbols, calls, includes/imports, and parser
-diagnostics, then answers questions from that local index.
-
-Sherpa is designed for tools and developers that need deterministic, inspectable code intelligence
-without sending source code to a hosted service.
+Sherpa is a CLI for exploring C, C++ and Python codebases. Index a repo once,
+then follow calls across files from your terminal. The source stays on your machine.
 
 ![Sherpa indexes three C++ files, traces the same call in both directions and reuses all three files on the next pass.](docs/quickstart.gif)
 
@@ -33,20 +29,14 @@ flowchart LR
   A["main · main.cpp:3"] -->|"calls at main.cpp:5"| B["Calculator::add · calculator.cpp:3"]
 ```
 
-To replay the last two steps after the quickstart, stay in the fixture directory:
-
-```sh
-sherpa query callers Calculator::add
-sherpa index .
-```
-
-The animation replays selected output from Sherpa 0.1.2 with a fresh index.
-The unchanged pass reports `Parsed: 0, reused: 3`. Sherpa still scans the files and
-rebuilds relationships. A low-confidence resolution is a lead to inspect in the source.
+Sherpa stores the index in SQLite. On the next pass it scans the files again,
+reuses the analysis for unchanged files and rebuilds the links between them.
 
 </details>
 
 ## Install
+
+Choose one of these commands.
 
 ```sh
 # macOS or Linux through Homebrew
@@ -79,23 +69,30 @@ Callees of main (src/main.cpp:3)
   Calculator::add [resolved, low] at src/main.cpp:5:10
 ```
 
-To explore your own codebase, run `sherpa index .` from its root.
+`[resolved, low]` means Sherpa found a likely match from the syntax alone.
+Compare the [call](tests/fixtures/basic_cpp/src/main.cpp#L5) with the
+[definition](tests/fixtures/basic_cpp/src/calculator.cpp#L3).
+
+Now follow the call backwards and index the same directory again.
+
+```sh
+sherpa query callers Calculator::add
+sherpa index .
+```
+
+You should see `main` as the caller. With no edits, the second pass reports
+`Parsed: 0, reused: 3`. The demo shows selected output from Sherpa 0.1.2.
+
+## Query your own repo
+
+Run `sherpa index .` from the root of your repo.
 
 Queries use the current directory as the repository by default. Use `--repo <path>` to query a
 different indexed repository, `--database <path>` to use an explicit SQLite index, and
 `--format json` for machine-readable output.
 
-## What Sherpa can answer
-
-- “Where is this symbol defined?”
-- “What functions call this function?”
-- “What does this function call?”
-- “What files or symbols may be impacted by changing this file?”
-- “Is there a directed call path from one function to another?”
-- “Can I export a deterministic graph for another tool?”
-
-Sherpa records confidence, source locations, and provenance for relationships. Ambiguous or
-unresolved references are preserved instead of guessed away.
+You can also look up definitions, trace a path between functions or check which
+files a change might affect. Sherpa keeps ambiguous and unresolved references in the index.
 
 ## Supported languages
 
