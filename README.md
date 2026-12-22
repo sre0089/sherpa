@@ -7,6 +7,45 @@ diagnostics, then answers questions from that local index.
 Sherpa is designed for tools and developers that need deterministic, inspectable code intelligence
 without sending source code to a hosted service.
 
+![Sherpa indexes three C++ files, traces the same call in both directions and reuses all three files on the next pass.](docs/quickstart.gif)
+
+[Run the example](#quickstart) · [Inspect the call site](tests/fixtures/basic_cpp/src/main.cpp#L5) · [Read the indexing design](docs/indexing.md)
+
+<details>
+<summary>How the index connects a call to its definition</summary>
+
+```mermaid
+flowchart LR
+  A[Scan and fingerprint] --> B{File changed?}
+  B -->|New or changed| C[Parse with tree-sitter]
+  B -->|Unchanged| D[Reuse cached analysis]
+  C --> E[Resolve relationships]
+  D --> E
+  E --> F[(SQLite snapshot)]
+  F --> G[CLI queries]
+```
+
+In the [three-file fixture](tests/fixtures/basic_cpp), both queries follow the same edge.
+The location in the result points to the call, while the method body lives in a different file.
+
+```mermaid
+flowchart LR
+  A["main · main.cpp:3"] -->|"calls at main.cpp:5"| B["Calculator::add · calculator.cpp:3"]
+```
+
+To replay the last two steps after the quickstart, stay in the fixture directory:
+
+```sh
+sherpa query callers Calculator::add
+sherpa index .
+```
+
+The animation replays selected output from Sherpa 0.1.2 with a fresh index.
+The unchanged pass reports `Parsed: 0, reused: 3`. Sherpa still scans the files and
+rebuilds relationships. A low-confidence resolution is a lead to inspect in the source.
+
+</details>
+
 ## Install
 
 ```sh
